@@ -43,6 +43,18 @@ export const createLogger = (category: string) => {
     targets,
   });
 
+  // ============================================================
+  // TRANSPORT DIAGNOSTICS
+  // ============================================================
+
+  transport.on("ready", () => {
+    console.log(`[LOGGER] ${category} transport ready`);
+  });
+
+  transport.on("error", (error) => {
+    console.error(`[LOGGER] ${category} transport error:`, error);
+  });
+
   return pino(
     {
       level: isDevelopment ? "debug" : "info",

@@ -1,15 +1,53 @@
 import express from "express";
-import errorHandler from "./middlewares/error-handler.middleware.js";
 import cookieParser from "cookie-parser";
+import { randomUUID } from "node:crypto";
+import { pinoHttp } from "pino-http";
+
+import errorHandler from "./middlewares/error-handler.middleware.js";
 import apiRoutes from "./routes/index.route.js";
+import { apiLogger } from "./shared/logger/loggers.js";
+import notFoundHandler from "./middlewares/not-found.middleware.js";
 
 const app = express();
+
+// ============================================================
+// HTTP REQUEST LOGGER
+// ============================================================
+
+app.use(
+  pinoHttp({
+    logger: apiLogger,
+    autoLogging: true,
+
+    genReqId: () => randomUUID(),
+
+    serializers: {
+      req(req) {
+        return {
+          id: req.id,
+          method: req.method,
+          url: req.url,
+          remoteAddress: req.remoteAddress,
+        };
+      },
+
+      res(res) {
+        return {
+          statusCode: res.statusCode,
+        };
+      },
+    },
+
+    customProps: (req) => ({
+      requestId: req.id,
+    }),
+  }),
+);
 
 // ============================================================
 // MIDDLEWARE
 // ============================================================
 
-// Parse incoming JSON requests
 app.use(express.json());
 app.use(cookieParser());
 
@@ -28,11 +66,18 @@ app.get("/", (_req, res) => {
 // API ROUTES
 // ============================================================
 
-// API routes
 app.use("/api/v1", apiRoutes);
 
-// Global error handler - must be registered after routes
+// 404 handler
+app.use(notFoundHandler);
+
+// Global error handler (must be last)
 app.use(errorHandler);
 
-// Export Express application
+// ============================================================
+// GLOBAL ERROR HANDLER
+// ============================================================
+
+app.use(errorHandler);
+
 export default app;
