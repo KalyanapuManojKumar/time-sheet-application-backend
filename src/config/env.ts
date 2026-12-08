@@ -53,6 +53,15 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z
     .string()
     .min(64, "JWT refresh secret must be at least 64 characters"),
+
+  FRONTEND_URL: z
+    .url({
+      error: "Invalid frontend application URL",
+    })
+    .refine(
+      (url) => url.startsWith("http://") || url.startsWith("https://"),
+      "Frontend URL must use HTTP or HTTPS",
+    ),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
