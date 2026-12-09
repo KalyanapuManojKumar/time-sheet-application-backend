@@ -9,6 +9,7 @@ import { sendSuccess } from "../../../shared/utils/api-response.js";
 import { HTTP_STATUS } from "../../../shared/constants/http-status.js";
 import { ERROR_CODES } from "../../../shared/constants/error-codes.js";
 import { OTP_CONFIG } from "../../../shared/constants/otp-config.js";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
 
 import { generateAndStoreOtp } from "../../../shared/auth/services/otp.service.js";
 import { queueOtpEmail } from "../../notification/services/otp-notification.service.js";
@@ -66,7 +67,7 @@ export const organizationAdminLoginController: RequestHandler = async (
     throw new AppError(
       "Please wait before requesting another OTP.",
       HTTP_STATUS.TOO_MANY_REQUESTS,
-      "OTP_RESEND_COOLDOWN",
+      ERROR_CODES.OTP_RESEND_COOLDOWN,
     );
   }
 
@@ -122,28 +123,28 @@ export const organizationAdminOtpVerificationController: RequestHandler =
         throw new AppError(
           "Invalid OTP.",
           HTTP_STATUS.BAD_REQUEST,
-          "INVALID_OTP",
+          ERROR_CODES.INVALID_OTP,
         );
 
       case "OTP_EXPIRED":
         throw new AppError(
           "OTP has expired. Please request a new OTP.",
           HTTP_STATUS.BAD_REQUEST,
-          "OTP_EXPIRED",
+          ERROR_CODES.OTP_EXPIRED,
         );
 
       case "OTP_LIMIT_EXCEEDED":
         throw new AppError(
           "Maximum OTP verification attempts exceeded.",
           HTTP_STATUS.TOO_MANY_REQUESTS,
-          "OTP_LIMIT_EXCEEDED",
+          ERROR_CODES.OTP_LIMIT_EXCEEDED,
         );
 
       case "VERIFIED": {
         // 5. Create authenticated session.
         const session = await createAuthSession({
           userId: adminId,
-          role: "ORG_ADMIN",
+          role: USER_ROLES.ORG_ADMIN,
           userAgent: req.get("user-agent") ?? undefined,
           ipAddress: req.ip,
         });
@@ -170,7 +171,7 @@ export const organizationAdminOtpVerificationController: RequestHandler =
             authenticated: true,
             user: {
               userId: adminId,
-              role: "ORG_ADMIN",
+              role: USER_ROLES.ORG_ADMIN,
             },
             session: {
               sessionId: session.sessionId,

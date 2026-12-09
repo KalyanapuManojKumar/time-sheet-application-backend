@@ -11,6 +11,7 @@ import {
 import { sendSuccess } from "../../utils/api-response.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
 import { AppError } from "../../errors/app-error.js";
+import { ERROR_CODES } from "../../constants/error-codes.js";
 
 export const refreshTokenController = async (
   req: Request,
@@ -24,7 +25,7 @@ export const refreshTokenController = async (
       throw new AppError(
         "Refresh token is required.",
         HTTP_STATUS.UNAUTHORIZED,
-        "REFRESH_TOKEN_MISSING",
+        ERROR_CODES.REFRESH_TOKEN_MISSING,
       );
     }
 

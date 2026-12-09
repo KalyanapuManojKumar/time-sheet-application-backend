@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  ORGANIZATION_COMPANY_SIZES,
+  ORGANIZATION_CONFIG,
+} from "../constants/organization.constants.js";
 
 const organizationAddressSchema = z.object({
   addressLine1: z.string().trim().min(1).max(150),
@@ -34,9 +38,7 @@ export const createOrganizationSchema = z.object({
     alternatePhone: z.string().trim().min(5).max(20).optional(),
     website: z.string().trim().pipe(z.url()).optional(),
     industry: z.string().trim().max(100).optional(),
-    companySize: z
-      .enum(["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+"])
-      .optional(),
+    companySize: z.enum(ORGANIZATION_COMPANY_SIZES).optional(),
     registrationNumber: z.string().trim().max(100).optional(),
     gstNumber: z.string().trim().max(30).optional(),
     address: organizationAddressSchema,
@@ -45,7 +47,10 @@ export const createOrganizationSchema = z.object({
   admins: z
     .array(organizationAdminInputSchema)
     .min(1, "At least one Organization Admin is required")
-    .max(10, "Maximum 10 Organization Admins can be added"),
+    .max(
+      ORGANIZATION_CONFIG.MAX_ADMINS,
+      `Maximum ${ORGANIZATION_CONFIG.MAX_ADMINS} Organization Admins can be added`,
+    ),
 });
 
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;

@@ -12,6 +12,7 @@ import { sendSuccess } from "../../../shared/utils/api-response.js";
 
 import { HTTP_STATUS } from "../../../shared/constants/http-status.js";
 import { ERROR_CODES } from "../../../shared/constants/error-codes.js";
+import { ORGANIZATION_CONFIG } from "../constants/organization.constants.js";
 
 import { queueOrganizationInvitationEmail } from "../../notification/services/organization-invitation.service.js";
 
@@ -41,7 +42,7 @@ export const createOrganizationController: RequestHandler = async (
     throw new AppError(
       "Authentication required.",
       HTTP_STATUS.UNAUTHORIZED,
-      "AUTHENTICATION_REQUIRED",
+      ERROR_CODES.AUTHENTICATION_REQUIRED,
     );
   }
 
@@ -58,7 +59,7 @@ export const createOrganizationController: RequestHandler = async (
         adminName: admin.name,
         adminEmail: admin.email,
         invitationToken: admin.invitationToken,
-        expiresInHours: 24,
+        expiresInHours: ORGANIZATION_CONFIG.INVITATION_EXPIRY_HOURS,
       });
 
       invitationEmailStatuses.set(admin.adminId, true);
@@ -134,7 +135,7 @@ export const addOrganizationAdminController: RequestHandler = async (
     throw new AppError(
       "Authentication required.",
       HTTP_STATUS.UNAUTHORIZED,
-      "AUTHENTICATION_REQUIRED",
+      ERROR_CODES.AUTHENTICATION_REQUIRED,
     );
   }
 
@@ -154,7 +155,7 @@ export const addOrganizationAdminController: RequestHandler = async (
       adminName: result.admin.name,
       adminEmail: result.admin.email,
       invitationToken: result.admin.invitationToken,
-      expiresInHours: 48,
+      expiresInHours: ORGANIZATION_CONFIG.INVITATION_EXPIRY_HOURS,
     });
 
     invitationEmailQueued = true;

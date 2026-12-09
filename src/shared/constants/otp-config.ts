@@ -1,5 +1,9 @@
+const OTP_LENGTH = 6;
+
 export const OTP_CONFIG = {
-  LENGTH: 6,
+  LENGTH: OTP_LENGTH,
+  MIN_VALUE: 10 ** (OTP_LENGTH - 1),
+  MAX_VALUE: 10 ** OTP_LENGTH,
 
   // OTP validity: 5 minutes
   EXPIRY_SECONDS: 300,

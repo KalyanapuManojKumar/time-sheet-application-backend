@@ -11,6 +11,8 @@ import AuthSessionModel from "../models/auth-session.model.js";
 
 import { AppError } from "../../errors/app-error.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
+import { ERROR_CODES } from "../../constants/error-codes.js";
+import { isUserRole } from "../../constants/auth.constants.js";
 
 export const rotateRefreshToken = async (refreshToken: string) => {
   // Verify refresh token signature and expiration.
@@ -22,7 +24,7 @@ export const rotateRefreshToken = async (refreshToken: string) => {
     throw new AppError(
       "Invalid or expired refresh token.",
       HTTP_STATUS.UNAUTHORIZED,
-      "INVALID_REFRESH_TOKEN",
+      ERROR_CODES.INVALID_REFRESH_TOKEN,
     );
   }
 
@@ -33,14 +35,14 @@ export const rotateRefreshToken = async (refreshToken: string) => {
   if (
     typeof userId !== "string" ||
     typeof sessionId !== "string" ||
-    typeof role !== "string" ||
+    !isUserRole(role) ||
     !mongoose.isValidObjectId(userId) ||
     !mongoose.isValidObjectId(sessionId)
   ) {
     throw new AppError(
       "Invalid refresh token payload.",
       HTTP_STATUS.UNAUTHORIZED,
-      "INVALID_REFRESH_TOKEN",
+      ERROR_CODES.INVALID_REFRESH_TOKEN,
     );
   }
 
@@ -80,7 +82,7 @@ export const rotateRefreshToken = async (refreshToken: string) => {
     throw new AppError(
       "Session is invalid or refresh token has already been used.",
       HTTP_STATUS.UNAUTHORIZED,
-      "REFRESH_TOKEN_REUSE_OR_INVALID_SESSION",
+      ERROR_CODES.REFRESH_TOKEN_REUSE_OR_INVALID_SESSION,
     );
   }
 

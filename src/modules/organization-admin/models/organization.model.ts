@@ -1,5 +1,9 @@
 import mongoose, { Schema } from "mongoose";
 import type { InferSchemaType } from "mongoose";
+import {
+  ORGANIZATION_COMPANY_SIZES,
+  ORGANIZATION_STATUS,
+} from "../constants/organization.constants.js";
 
 const organizationSchema = new Schema(
   {
@@ -42,7 +46,7 @@ const organizationSchema = new Schema(
     },
     companySize: {
       type: String,
-      enum: ["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+"],
+      enum: ORGANIZATION_COMPANY_SIZES,
       default: null,
     },
     registrationNumber: {
@@ -90,8 +94,8 @@ const organizationSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["ACTIVE", "DISABLED"],
-      default: "ACTIVE",
+      enum: Object.values(ORGANIZATION_STATUS),
+      default: ORGANIZATION_STATUS.ACTIVE,
       required: true,
     },
     createdBy: {

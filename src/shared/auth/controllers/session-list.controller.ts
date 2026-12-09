@@ -5,6 +5,7 @@ import { getActiveUserSessions } from "../services/session-list.service.js";
 import { sendSuccess } from "../../utils/api-response.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
 import { AppError } from "../../errors/app-error.js";
+import { ERROR_CODES } from "../../constants/error-codes.js";
 
 export const sessionListController = async (
   req: Request,
@@ -18,7 +19,7 @@ export const sessionListController = async (
       throw new AppError(
         "Authentication required.",
         HTTP_STATUS.UNAUTHORIZED,
-        "UNAUTHENTICATED",
+        ERROR_CODES.UNAUTHENTICATED,
       );
     }
 

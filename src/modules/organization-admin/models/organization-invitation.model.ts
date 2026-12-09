@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import type { InferSchemaType } from "mongoose";
+import { ORGANIZATION_INVITATION_STATUS } from "../constants/organization.constants.js";
 
 const organizationInvitationSchema = new Schema(
   {
@@ -28,8 +29,8 @@ const organizationInvitationSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"],
-      default: "PENDING",
+      enum: Object.values(ORGANIZATION_INVITATION_STATUS),
+      default: ORGANIZATION_INVITATION_STATUS.PENDING,
       required: true,
     },
     expiresAt: {

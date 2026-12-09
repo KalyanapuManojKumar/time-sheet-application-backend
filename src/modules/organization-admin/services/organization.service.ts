@@ -16,8 +16,14 @@ import {
 } from "../utils/invitation-token.utils.js";
 
 import { AppError } from "../../../shared/errors/app-error.js";
-
-const INVITATION_EXPIRY_HOURS = 48;
+import { HTTP_STATUS } from "../../../shared/constants/http-status.js";
+import { ERROR_CODES } from "../../../shared/constants/error-codes.js";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
+import {
+  ORGANIZATION_ADMIN_STATUS,
+  ORGANIZATION_CONFIG,
+  ORGANIZATION_STATUS,
+} from "../constants/organization.constants.js";
 
 export const createOrganization = async (
   input: CreateOrganizationInput,
@@ -31,8 +37,8 @@ export const createOrganization = async (
   if (new Set(adminEmails).size !== adminEmails.length) {
     throw new AppError(
       "Duplicate Organization Admin emails are not allowed.",
-      409,
-      "DUPLICATE_ADMIN_EMAIL",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.DUPLICATE_ADMIN_EMAIL,
     );
   }
 
@@ -40,8 +46,8 @@ export const createOrganization = async (
   if (adminEmails.includes(organizationEmail)) {
     throw new AppError(
       "Organization email cannot also be used as an admin email.",
-      409,
-      "DUPLICATE_ADMIN_EMAIL",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.DUPLICATE_ADMIN_EMAIL,
     );
   }
 
@@ -53,8 +59,8 @@ export const createOrganization = async (
   if (existingOrganization) {
     throw new AppError(
       "An organization with this email already exists.",
-      409,
-      "ORGANIZATION_ALREADY_EXISTS",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.ORGANIZATION_ALREADY_EXISTS,
     );
   }
 
@@ -68,8 +74,8 @@ export const createOrganization = async (
   if (existingAdmins.length > 0) {
     throw new AppError(
       "One or more Organization Admin emails already exist.",
-      409,
-      "ADMIN_ALREADY_EXISTS",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.ADMIN_ALREADY_EXISTS,
     );
   }
 
@@ -84,8 +90,8 @@ export const createOrganization = async (
   if (existingSuperAdmins) {
     throw new AppError(
       "A Super Admin email cannot be used as an Organization Admin email.",
-      409,
-      "ADMIN_ALREADY_EXISTS",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.ADMIN_ALREADY_EXISTS,
     );
   }
 
@@ -103,7 +109,7 @@ export const createOrganization = async (
     createdOrganizationId = organization._id;
 
     const expiresAt = new Date(
-      Date.now() + INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
+      Date.now() + ORGANIZATION_CONFIG.INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
     );
 
     const invitationResults = [];
@@ -113,8 +119,8 @@ export const createOrganization = async (
       const admin = await OrganizationAdminModel.create({
         ...adminInput,
         organizationId: organization._id,
-        role: "ORG_ADMIN",
-        status: "INVITED",
+        role: USER_ROLES.ORG_ADMIN,
+        status: ORGANIZATION_ADMIN_STATUS.INVITED,
         emailVerified: false,
       });
 
@@ -179,7 +185,7 @@ export const addOrganizationAdmin = async (
   // Verify that the organization exists and is active.
   const organization = await OrganizationModel.findOne({
     _id: organizationId,
-    status: "ACTIVE",
+    status: ORGANIZATION_STATUS.ACTIVE,
   })
     .select("_id name email")
     .lean();
@@ -187,8 +193,8 @@ export const addOrganizationAdmin = async (
   if (!organization) {
     throw new AppError(
       "Organization does not exist or is not active.",
-      404,
-      "ORGANIZATION_NOT_FOUND",
+      HTTP_STATUS.NOT_FOUND,
+      ERROR_CODES.ORGANIZATION_NOT_FOUND,
     );
   }
 
@@ -196,8 +202,8 @@ export const addOrganizationAdmin = async (
   if (input.email === organization.email) {
     throw new AppError(
       "Organization email cannot also be used as an admin email.",
-      409,
-      "DUPLICATE_ADMIN_EMAIL",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.DUPLICATE_ADMIN_EMAIL,
     );
   }
 
@@ -211,8 +217,8 @@ export const addOrganizationAdmin = async (
   if (existingAdmin) {
     throw new AppError(
       "An Organization Admin with this email already exists.",
-      409,
-      "ADMIN_ALREADY_EXISTS",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.ADMIN_ALREADY_EXISTS,
     );
   }
 
@@ -226,8 +232,8 @@ export const addOrganizationAdmin = async (
   if (existingSuperAdmin) {
     throw new AppError(
       "A Super Admin email cannot be used as an Organization Admin email.",
-      409,
-      "ADMIN_ALREADY_EXISTS",
+      HTTP_STATUS.CONFLICT,
+      ERROR_CODES.ADMIN_ALREADY_EXISTS,
     );
   }
 
@@ -239,8 +245,8 @@ export const addOrganizationAdmin = async (
     const admin = await OrganizationAdminModel.create({
       ...input,
       organizationId: organization._id,
-      role: "ORG_ADMIN",
-      status: "INVITED",
+      role: USER_ROLES.ORG_ADMIN,
+      status: ORGANIZATION_ADMIN_STATUS.INVITED,
       emailVerified: false,
     });
 
@@ -250,7 +256,7 @@ export const addOrganizationAdmin = async (
     const invitationToken = generateInvitationToken();
 
     const expiresAt = new Date(
-      Date.now() + INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
+      Date.now() + ORGANIZATION_CONFIG.INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
     );
 
     // Store only the hashed invitation token.

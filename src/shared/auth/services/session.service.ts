@@ -5,16 +5,15 @@ import AuthSessionModel from "../models/auth-session.model.js";
 import {
   generateAccessToken,
   generateRefreshToken,
-  TOKEN_CONFIG,
 } from "./token.service.js";
+import { TOKEN_CONFIG } from "../../constants/token-config.js";
+import { type UserRole } from "../../constants/auth.constants.js";
 
 import { hashToken } from "../utils/token.utils.js";
 
-type AuthRole = "SUPER_ADMIN" | "ORG_ADMIN" | "REPORTING_MANAGER" | "EMPLOYEE";
-
 interface CreateSessionInput {
   userId: string;
-  role: AuthRole;
+  role: UserRole;
   userAgent?: string;
   ipAddress?: string;
 }

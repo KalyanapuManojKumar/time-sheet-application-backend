@@ -3,6 +3,8 @@ import type { ErrorRequestHandler } from "express";
 import { AppError } from "../shared/errors/app-error.js";
 import { sendError } from "../shared/utils/api-response.js";
 import { errorLogger } from "../shared/logger/loggers.js";
+import { HTTP_STATUS } from "../shared/constants/http-status.js";
+import { ERROR_CODES } from "../shared/constants/error-codes.js";
 
 // ============================================================
 // GLOBAL ERROR HANDLER
@@ -53,7 +55,12 @@ const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   );
 
   // Never expose internal error details to API clients
-  return sendError(res, 500, "Internal server error", "INTERNAL_SERVER_ERROR");
+  return sendError(
+    res,
+    HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    "Internal server error",
+    ERROR_CODES.INTERNAL_SERVER_ERROR,
+  );
 };
 
 export default errorHandler;

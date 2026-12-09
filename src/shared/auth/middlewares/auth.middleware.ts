@@ -5,6 +5,8 @@ import AuthSessionModel from "../models/auth-session.model.js";
 
 import { AppError } from "../../errors/app-error.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
+import { ERROR_CODES } from "../../constants/error-codes.js";
+import { isUserRole } from "../../constants/auth.constants.js";
 
 import { AUTH_COOKIE_NAMES } from "../../../config/auth-cookie.config.js";
 
@@ -15,7 +17,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     throw new AppError(
       "Authentication required.",
       HTTP_STATUS.UNAUTHORIZED,
-      "AUTHENTICATION_REQUIRED",
+      ERROR_CODES.AUTHENTICATION_REQUIRED,
     );
   }
 
@@ -27,7 +29,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     throw new AppError(
       "Invalid or expired access token.",
       HTTP_STATUS.UNAUTHORIZED,
-      "INVALID_ACCESS_TOKEN",
+      ERROR_CODES.INVALID_ACCESS_TOKEN,
     );
   }
 
@@ -38,12 +40,12 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   if (
     typeof userId !== "string" ||
     typeof sessionId !== "string" ||
-    typeof role !== "string"
+    !isUserRole(role)
   ) {
     throw new AppError(
       "Invalid authentication token.",
       HTTP_STATUS.UNAUTHORIZED,
-      "INVALID_ACCESS_TOKEN",
+      ERROR_CODES.INVALID_ACCESS_TOKEN,
     );
   }
 
@@ -59,7 +61,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     throw new AppError(
       "Session is expired or revoked. Please log in again.",
       HTTP_STATUS.UNAUTHORIZED,
-      "SESSION_INVALID",
+      ERROR_CODES.SESSION_INVALID,
     );
   }
 

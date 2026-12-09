@@ -2,8 +2,11 @@ import type { RequestHandler } from "express";
 
 import { AppError } from "../../errors/app-error.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
-
-type UserRole = "SUPER_ADMIN" | "ORG_ADMIN" | "REPORTING_MANAGER" | "EMPLOYEE";
+import { ERROR_CODES } from "../../constants/error-codes.js";
+import {
+  isUserRole,
+  type UserRole,
+} from "../../constants/auth.constants.js";
 
 export const authorizeRoles = (...allowedRoles: UserRole[]): RequestHandler => {
   return (req, _res, next) => {
@@ -12,16 +15,19 @@ export const authorizeRoles = (...allowedRoles: UserRole[]): RequestHandler => {
       throw new AppError(
         "Authentication required.",
         HTTP_STATUS.UNAUTHORIZED,
-        "AUTHENTICATION_REQUIRED",
+        ERROR_CODES.AUTHENTICATION_REQUIRED,
       );
     }
 
     // Check whether the authenticated user's role is permitted.
-    if (!allowedRoles.includes(req.auth.role as UserRole)) {
+    if (
+      !isUserRole(req.auth.role) ||
+      !allowedRoles.includes(req.auth.role)
+    ) {
       throw new AppError(
         "You do not have permission to access this resource.",
         HTTP_STATUS.FORBIDDEN,
-        "INSUFFICIENT_PERMISSIONS",
+        ERROR_CODES.INSUFFICIENT_PERMISSIONS,
       );
     }
 

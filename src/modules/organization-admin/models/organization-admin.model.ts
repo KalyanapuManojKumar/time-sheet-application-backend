@@ -1,5 +1,9 @@
 import mongoose, { Schema } from "mongoose";
 import type { InferSchemaType } from "mongoose";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
+import {
+  ORGANIZATION_ADMIN_STATUS,
+} from "../constants/organization.constants.js";
 
 const organizationAdminSchema = new Schema(
   {
@@ -27,8 +31,8 @@ const organizationAdminSchema = new Schema(
     },
     role: {
       type: String,
-      enum: ["ORG_ADMIN"],
-      default: "ORG_ADMIN",
+      enum: [USER_ROLES.ORG_ADMIN],
+      default: USER_ROLES.ORG_ADMIN,
       immutable: true,
       required: true,
     },
@@ -40,8 +44,8 @@ const organizationAdminSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["INVITED", "ACTIVE", "DISABLED"],
-      default: "INVITED",
+      enum: Object.values(ORGANIZATION_ADMIN_STATUS),
+      default: ORGANIZATION_ADMIN_STATUS.INVITED,
       required: true,
     },
     emailVerified: {

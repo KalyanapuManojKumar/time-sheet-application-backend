@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import type { InferSchemaType } from "mongoose";
+import { USER_ROLES } from "../../constants/auth.constants.js";
 
 const authSessionSchema = new Schema(
   {
@@ -11,7 +12,7 @@ const authSessionSchema = new Schema(
 
     userRole: {
       type: String,
-      enum: ["SUPER_ADMIN", "ORG_ADMIN", "REPORTING_MANAGER", "EMPLOYEE"],
+      enum: Object.values(USER_ROLES),
       required: true,
     },
 

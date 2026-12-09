@@ -9,6 +9,7 @@ import { sendSuccess } from "../../../shared/utils/api-response.js";
 import { HTTP_STATUS } from "../../../shared/constants/http-status.js";
 import { ERROR_CODES } from "../../../shared/constants/error-codes.js";
 import { RESPONSE_MESSAGES } from "../../../shared/constants/response-messages.js";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
 
 import { generateAndStoreOtp } from "../../../shared/auth/services/otp.service.js";
 import { queueOtpEmail } from "../../notification/services/otp-notification.service.js";
@@ -67,8 +68,8 @@ export const superAdminLoginController: RequestHandler = async (req, res) => {
   if (otpResult.status === "COOLDOWN") {
     throw new AppError(
       "Please wait before requesting another OTP.",
-      429,
-      "OTP_RESEND_COOLDOWN",
+      HTTP_STATUS.TOO_MANY_REQUESTS,
+      ERROR_CODES.OTP_RESEND_COOLDOWN,
     );
   }
 
@@ -125,26 +126,30 @@ export const superAdminOtpVerificationController: RequestHandler = async (
   // 4. Handle verification results.
   switch (result) {
     case "INVALID_OTP":
-      throw new AppError("Invalid OTP", HTTP_STATUS.BAD_REQUEST, "INVALID_OTP");
+      throw new AppError(
+        "Invalid OTP",
+        HTTP_STATUS.BAD_REQUEST,
+        ERROR_CODES.INVALID_OTP,
+      );
 
     case "OTP_EXPIRED":
       throw new AppError(
         "OTP has expired. Please request a new OTP.",
         HTTP_STATUS.BAD_REQUEST,
-        "OTP_EXPIRED",
+        ERROR_CODES.OTP_EXPIRED,
       );
 
     case "OTP_LIMIT_EXCEEDED":
       throw new AppError(
         "Maximum OTP verification attempts exceeded.",
         HTTP_STATUS.TOO_MANY_REQUESTS,
-        "OTP_LIMIT_EXCEEDED",
+        ERROR_CODES.OTP_LIMIT_EXCEEDED,
       );
 
     case "VERIFIED": {
       const session = await createAuthSession({
         userId: adminId,
-        role: "SUPER_ADMIN",
+        role: USER_ROLES.SUPER_ADMIN,
         userAgent: req.get("user-agent") ?? undefined,
         ipAddress: req.ip,
       });
@@ -167,7 +172,7 @@ export const superAdminOtpVerificationController: RequestHandler = async (
         authenticated: true,
         user: {
           userId: adminId,
-          role: "SUPER_ADMIN",
+          role: USER_ROLES.SUPER_ADMIN,
         },
         session: {
           sessionId: session.sessionId,

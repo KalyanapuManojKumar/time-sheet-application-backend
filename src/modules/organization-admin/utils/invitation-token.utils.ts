@@ -1,8 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
+import { ORGANIZATION_CONFIG } from "../constants/organization.constants.js";
 
 // Generate a cryptographically secure invitation token.
 export const generateInvitationToken = (): string => {
-  return randomBytes(32).toString("hex");
+  return randomBytes(ORGANIZATION_CONFIG.INVITATION_TOKEN_BYTES).toString(
+    "hex",
+  );
 };
 
 // Hash the invitation token before storing it in MongoDB.

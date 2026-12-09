@@ -1,0 +1,32 @@
+export const ORGANIZATION_STATUS = {
+  ACTIVE: "ACTIVE",
+  DISABLED: "DISABLED",
+} as const;
+
+export const ORGANIZATION_ADMIN_STATUS = {
+  INVITED: "INVITED",
+  ACTIVE: "ACTIVE",
+  DISABLED: "DISABLED",
+} as const;
+
+export const ORGANIZATION_INVITATION_STATUS = {
+  PENDING: "PENDING",
+  ACCEPTED: "ACCEPTED",
+  EXPIRED: "EXPIRED",
+  REVOKED: "REVOKED",
+} as const;
+
+export const ORGANIZATION_COMPANY_SIZES = [
+  "1-10",
+  "11-50",
+  "51-200",
+  "201-500",
+  "501-1000",
+  "1000+",
+] as const;
+
+export const ORGANIZATION_CONFIG = {
+  INVITATION_EXPIRY_HOURS: 48,
+  INVITATION_TOKEN_BYTES: 32,
+  MAX_ADMINS: 10,
+} as const;

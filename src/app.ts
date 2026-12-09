@@ -7,6 +7,7 @@ import errorHandler from "./middlewares/error-handler.middleware.js";
 import apiRoutes from "./routes/index.route.js";
 import { apiLogger } from "./shared/logger/loggers.js";
 import notFoundHandler from "./middlewares/not-found.middleware.js";
+import { HTTP_STATUS } from "./shared/constants/http-status.js";
 
 const app = express();
 
@@ -56,7 +57,7 @@ app.use(cookieParser());
 // ============================================================
 
 app.get("/", (_req, res) => {
-  res.status(200).json({
+  res.status(HTTP_STATUS.OK).json({
     success: true,
     message: "Timesheet Management API is running",
   });

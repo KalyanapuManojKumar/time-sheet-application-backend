@@ -5,6 +5,10 @@ import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import connectMongoDB from "../database/mongodb.js";
 import SuperAdminModel from "../modules/super-admin/models/super-admin.model.js";
+import {
+  ACCOUNT_STATUS,
+  USER_ROLES,
+} from "../shared/constants/auth.constants.js";
 
 // ============================================================
 // SEED INITIAL SUPER ADMIN
@@ -41,8 +45,8 @@ const seedSuperAdmin = async (): Promise<void> => {
     await SuperAdminModel.create({
       email: env.SUPER_ADMIN_EMAIL,
       passwordHash,
-      role: "SUPER_ADMIN",
-      status: "ACTIVE",
+      role: USER_ROLES.SUPER_ADMIN,
+      status: ACCOUNT_STATUS.ACTIVE,
       emailVerified: false,
     });
 

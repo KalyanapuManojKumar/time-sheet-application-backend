@@ -2,6 +2,11 @@ import OrganizationAdminModel from "../models/organization-admin.model.js";
 import OrganizationModel from "../models/organization.model.js";
 
 import { verifyOtp } from "../../../shared/auth/services/otp.service.js";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
+import {
+  ORGANIZATION_ADMIN_STATUS,
+  ORGANIZATION_STATUS,
+} from "../constants/organization.constants.js";
 
 // ============================================================
 // OTP VERIFICATION RESULT
@@ -25,7 +30,11 @@ export const verifyOrganizationAdminOtp = async (
   const admin = await OrganizationAdminModel.findById(adminId);
 
   // 2. Ensure the account exists and is active.
-  if (!admin || admin.status !== "ACTIVE" || admin.role !== "ORG_ADMIN") {
+  if (
+    !admin ||
+    admin.status !== ORGANIZATION_ADMIN_STATUS.ACTIVE ||
+    admin.role !== USER_ROLES.ORG_ADMIN
+  ) {
     return "INVALID_OTP";
   }
 
@@ -34,7 +43,7 @@ export const verifyOrganizationAdminOtp = async (
     admin.organizationId,
   ).select("status");
 
-  if (!organization || organization.status !== "ACTIVE") {
+  if (!organization || organization.status !== ORGANIZATION_STATUS.ACTIVE) {
     return "INVALID_OTP";
   }
 

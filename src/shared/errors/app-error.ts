@@ -1,3 +1,6 @@
+import { HTTP_STATUS } from "../constants/http-status.js";
+import { ERROR_CODES } from "../constants/error-codes.js";
+
 export class AppError extends Error {
   public readonly statusCode: number;
   public readonly code: string;
@@ -6,8 +9,8 @@ export class AppError extends Error {
 
   constructor(
     message: string,
-    statusCode = 500,
-    code = "INTERNAL_SERVER_ERROR",
+    statusCode: number = HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    code: string = ERROR_CODES.INTERNAL_SERVER_ERROR,
     errors?: unknown,
   ) {
     super(message);

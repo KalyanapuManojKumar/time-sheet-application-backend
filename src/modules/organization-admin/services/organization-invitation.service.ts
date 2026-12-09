@@ -6,6 +6,12 @@ import { hashInvitationToken } from "../utils/invitation-token.utils.js";
 
 import { AppError } from "../../../shared/errors/app-error.js";
 import { HTTP_STATUS } from "../../../shared/constants/http-status.js";
+import { ERROR_CODES } from "../../../shared/constants/error-codes.js";
+import {
+  ORGANIZATION_ADMIN_STATUS,
+  ORGANIZATION_INVITATION_STATUS,
+  ORGANIZATION_STATUS,
+} from "../constants/organization.constants.js";
 
 import argon2 from "argon2";
 
@@ -28,16 +34,16 @@ export const validateOrganizationInvitation = async ({
     throw new AppError(
       "Invalid or expired invitation.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVALID_INVITATION",
+      ERROR_CODES.INVALID_INVITATION,
     );
   }
 
   // 3. Verify invitation status.
-  if (invitation.status !== "PENDING") {
+  if (invitation.status !== ORGANIZATION_INVITATION_STATUS.PENDING) {
     throw new AppError(
       "This invitation is no longer valid.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVITATION_NOT_PENDING",
+      ERROR_CODES.INVITATION_NOT_PENDING,
     );
   }
 
@@ -46,11 +52,11 @@ export const validateOrganizationInvitation = async ({
     await OrganizationInvitationModel.updateOne(
       {
         _id: invitation._id,
-        status: "PENDING",
+        status: ORGANIZATION_INVITATION_STATUS.PENDING,
       },
       {
         $set: {
-          status: "EXPIRED",
+          status: ORGANIZATION_INVITATION_STATUS.EXPIRED,
         },
       },
     );
@@ -58,21 +64,21 @@ export const validateOrganizationInvitation = async ({
     throw new AppError(
       "This invitation has expired. Please request a new invitation.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVITATION_EXPIRED",
+      ERROR_CODES.INVITATION_EXPIRED,
     );
   }
 
   // 5. Find the invited Organization Admin.
   const admin = await OrganizationAdminModel.findOne({
     _id: invitation.organizationAdminId,
-    status: "INVITED",
+    status: ORGANIZATION_ADMIN_STATUS.INVITED,
   }).select("_id name email organizationId status");
 
   if (!admin) {
     throw new AppError(
       "The invited administrator account is no longer available.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVITED_ADMIN_NOT_AVAILABLE",
+      ERROR_CODES.INVITED_ADMIN_NOT_AVAILABLE,
     );
   }
 
@@ -81,11 +87,11 @@ export const validateOrganizationInvitation = async ({
     invitation.organizationId,
   ).select("_id name status");
 
-  if (!organization || organization.status !== "ACTIVE") {
+  if (!organization || organization.status !== ORGANIZATION_STATUS.ACTIVE) {
     throw new AppError(
       "The organization is unavailable.",
       HTTP_STATUS.BAD_REQUEST,
-      "ORGANIZATION_NOT_AVAILABLE",
+      ERROR_CODES.ORGANIZATION_NOT_AVAILABLE,
     );
   }
 
@@ -117,11 +123,14 @@ export const acceptOrganizationInvitation = async ({
     tokenHash,
   });
 
-  if (!invitation || invitation.status !== "PENDING") {
+  if (
+    !invitation ||
+    invitation.status !== ORGANIZATION_INVITATION_STATUS.PENDING
+  ) {
     throw new AppError(
       "Invalid or already used invitation.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVALID_INVITATION",
+      ERROR_CODES.INVALID_INVITATION,
     );
   }
 
@@ -132,31 +141,31 @@ export const acceptOrganizationInvitation = async ({
     await OrganizationInvitationModel.updateOne(
       {
         _id: invitation._id,
-        status: "PENDING",
+        status: ORGANIZATION_INVITATION_STATUS.PENDING,
       },
       {
-        $set: { status: "EXPIRED" },
+        $set: { status: ORGANIZATION_INVITATION_STATUS.EXPIRED },
       },
     );
 
     throw new AppError(
       "Invitation has expired. Please request a new invitation.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVITATION_EXPIRED",
+      ERROR_CODES.INVITATION_EXPIRED,
     );
   }
 
   // 4. Verify the organization is active.
   const organization = await OrganizationModel.findOne({
     _id: invitation.organizationId,
-    status: "ACTIVE",
+    status: ORGANIZATION_STATUS.ACTIVE,
   }).select("_id");
 
   if (!organization) {
     throw new AppError(
       "Organization is unavailable.",
       HTTP_STATUS.BAD_REQUEST,
-      "ORGANIZATION_NOT_AVAILABLE",
+      ERROR_CODES.ORGANIZATION_NOT_AVAILABLE,
     );
   }
 
@@ -168,12 +177,12 @@ export const acceptOrganizationInvitation = async ({
     {
       _id: invitation.organizationAdminId,
       organizationId: invitation.organizationId,
-      status: "INVITED",
+      status: ORGANIZATION_ADMIN_STATUS.INVITED,
     },
     {
       $set: {
         passwordHash,
-        status: "ACTIVE",
+        status: ORGANIZATION_ADMIN_STATUS.ACTIVE,
         emailVerified: true,
         invitationAcceptedAt: now,
       },
@@ -184,7 +193,7 @@ export const acceptOrganizationInvitation = async ({
     throw new AppError(
       "Organization Admin account is unavailable or already activated.",
       HTTP_STATUS.BAD_REQUEST,
-      "ADMIN_ALREADY_ACTIVATED",
+      ERROR_CODES.ADMIN_ALREADY_ACTIVATED,
     );
   }
 
@@ -192,12 +201,12 @@ export const acceptOrganizationInvitation = async ({
   const invitationUpdate = await OrganizationInvitationModel.updateOne(
     {
       _id: invitation._id,
-      status: "PENDING",
+      status: ORGANIZATION_INVITATION_STATUS.PENDING,
       expiresAt: { $gt: now },
     },
     {
       $set: {
-        status: "ACCEPTED",
+        status: ORGANIZATION_INVITATION_STATUS.ACCEPTED,
         acceptedAt: now,
       },
     },
@@ -208,13 +217,13 @@ export const acceptOrganizationInvitation = async ({
     await OrganizationAdminModel.updateOne(
       {
         _id: invitation.organizationAdminId,
-        status: "ACTIVE",
+        status: ORGANIZATION_ADMIN_STATUS.ACTIVE,
         invitationAcceptedAt: now,
       },
       {
         $set: {
           passwordHash: null,
-          status: "INVITED",
+          status: ORGANIZATION_ADMIN_STATUS.INVITED,
           emailVerified: false,
           invitationAcceptedAt: null,
         },
@@ -224,7 +233,7 @@ export const acceptOrganizationInvitation = async ({
     throw new AppError(
       "Invitation could not be accepted. Please try again.",
       HTTP_STATUS.BAD_REQUEST,
-      "INVITATION_ACCEPTANCE_FAILED",
+      ERROR_CODES.INVITATION_ACCEPTANCE_FAILED,
     );
   }
 
@@ -233,7 +242,7 @@ export const acceptOrganizationInvitation = async ({
     adminId: invitation.organizationAdminId.toString(),
     organizationId: invitation.organizationId.toString(),
     email: invitation.email,
-    status: "ACTIVE",
+    status: ORGANIZATION_ADMIN_STATUS.ACTIVE,
     emailVerified: true,
   };
 };

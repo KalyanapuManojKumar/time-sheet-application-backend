@@ -1,5 +1,9 @@
 import mongoose, { Schema } from "mongoose";
 import type { InferSchemaType } from "mongoose";
+import {
+  ACCOUNT_STATUS,
+  USER_ROLES,
+} from "../../../shared/constants/auth.constants.js";
 // ============================================================
 // SUPER ADMIN SCHEMA
 // ============================================================
@@ -25,8 +29,8 @@ const superAdminSchema = new Schema(
     // User role
     role: {
       type: String,
-      enum: ["SUPER_ADMIN"],
-      default: "SUPER_ADMIN",
+      enum: [USER_ROLES.SUPER_ADMIN],
+      default: USER_ROLES.SUPER_ADMIN,
       immutable: true,
       required: true,
     },
@@ -34,8 +38,8 @@ const superAdminSchema = new Schema(
     // Account status
     status: {
       type: String,
-      enum: ["ACTIVE", "DISABLED"],
-      default: "ACTIVE",
+      enum: Object.values(ACCOUNT_STATUS),
+      default: ACCOUNT_STATUS.ACTIVE,
       required: true,
     },
 

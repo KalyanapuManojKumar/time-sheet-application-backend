@@ -83,10 +83,13 @@ time-sheet-application-backend
 │  │  │  └─ utils
 │  │  │     └─ token.utils.ts
 │  │  ├─ constants
+│  │  │  ├─ auth-config.ts
+│  │  │  ├─ auth.constants.ts
 │  │  │  ├─ error-codes.ts
 │  │  │  ├─ http-status.ts
 │  │  │  ├─ otp-config.ts
-│  │  │  └─ response-messages.ts
+│  │  │  ├─ response-messages.ts
+│  │  │  └─ token-config.ts
 │  │  ├─ errors
 │  │  │  └─ app-error.ts
 │  │  ├─ logger
@@ -100,3 +103,9 @@ time-sheet-application-backend
 └─ tsconfig.json
 
 ```
+
+Shared authentication, token, HTTP, OTP, and error constants live in
+`src/shared/constants`. Domain-specific organization values live in
+`src/modules/organization-admin/constants`. Keep implementation-only values
+local; promote values to these files when they define reusable policy or are
+shared across modules.

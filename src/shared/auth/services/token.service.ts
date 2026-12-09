@@ -1,13 +1,13 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 
 import { env } from "../../../config/env.js";
+import { TOKEN_CONFIG } from "../../constants/token-config.js";
+import {
+  isUserRole,
+  type UserRole,
+} from "../../constants/auth.constants.js";
 
-// Token expiration configuration
-export const TOKEN_CONFIG = {
-  ACCESS_TOKEN_EXPIRY: "15m",
-  REFRESH_TOKEN_EXPIRY: "7d",
-  REFRESH_TOKEN_EXPIRY_SECONDS: 7 * 24 * 60 * 60,
-} as const;
+export { TOKEN_CONFIG } from "../../constants/token-config.js";
 
 // Separate signing keys for each token type.
 const accessSecret = new TextEncoder().encode(env.JWT_ACCESS_SECRET);
@@ -17,7 +17,7 @@ const refreshSecret = new TextEncoder().encode(env.JWT_REFRESH_SECRET);
 export interface TokenPayload {
   userId: string;
   sessionId: string;
-  role: string;
+  role: UserRole;
 }
 
 // Generate access token
@@ -28,7 +28,10 @@ export const generateAccessToken = async (
     sessionId: payload.sessionId,
     role: payload.role,
   })
-    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setProtectedHeader({
+      alg: TOKEN_CONFIG.JWT_ALGORITHM,
+      typ: TOKEN_CONFIG.JWT_TYPE,
+    })
     .setSubject(payload.userId)
     .setIssuedAt()
     .setExpirationTime(TOKEN_CONFIG.ACCESS_TOKEN_EXPIRY)
@@ -42,9 +45,12 @@ export const generateRefreshToken = async (
   return new SignJWT({
     sessionId: payload.sessionId,
     role: payload.role,
-    tokenType: "refresh",
+    tokenType: TOKEN_CONFIG.REFRESH_TOKEN_TYPE,
   })
-    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setProtectedHeader({
+      alg: TOKEN_CONFIG.JWT_ALGORITHM,
+      typ: TOKEN_CONFIG.JWT_TYPE,
+    })
     .setSubject(payload.userId)
     .setIssuedAt()
     .setExpirationTime(TOKEN_CONFIG.REFRESH_TOKEN_EXPIRY)
@@ -54,13 +60,13 @@ export const generateRefreshToken = async (
 // Verify access token
 export const verifyAccessToken = async (token: string): Promise<JWTPayload> => {
   const { payload } = await jwtVerify(token, accessSecret, {
-    algorithms: ["HS256"],
+    algorithms: [TOKEN_CONFIG.JWT_ALGORITHM],
   });
 
   if (
     typeof payload.sub !== "string" ||
     typeof payload.sessionId !== "string" ||
-    typeof payload.role !== "string"
+    !isUserRole(payload.role)
   ) {
     throw new Error("Invalid access token payload");
   }
@@ -73,14 +79,14 @@ export const verifyRefreshToken = async (
   token: string,
 ): Promise<JWTPayload> => {
   const { payload } = await jwtVerify(token, refreshSecret, {
-    algorithms: ["HS256"],
+    algorithms: [TOKEN_CONFIG.JWT_ALGORITHM],
   });
 
   if (
     typeof payload.sub !== "string" ||
     typeof payload.sessionId !== "string" ||
-    typeof payload.role !== "string" ||
-    payload.tokenType !== "refresh"
+    !isUserRole(payload.role) ||
+    payload.tokenType !== TOKEN_CONFIG.REFRESH_TOKEN_TYPE
   ) {
     throw new Error("Invalid refresh token payload");
   }

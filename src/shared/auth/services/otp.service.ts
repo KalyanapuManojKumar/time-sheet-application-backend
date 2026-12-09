@@ -84,7 +84,7 @@ return 1
 
 export const generateAndStoreOtp = async (adminId: string) => {
   // 1. Generate secure OTP
-  const otp = randomInt(100000, 1000000).toString();
+  const otp = randomInt(OTP_CONFIG.MIN_VALUE, OTP_CONFIG.MAX_VALUE).toString();
 
   // 2. Generate OTP hash
   const otpHash = generateOtpHash(adminId, otp);

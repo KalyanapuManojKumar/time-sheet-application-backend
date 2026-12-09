@@ -1,5 +1,6 @@
 import SuperAdminModel from "../models/super-admin.model.js";
 import { verifyOtp } from "../../../shared/auth/services/otp.service.js";
+import { ACCOUNT_STATUS } from "../../../shared/constants/auth.constants.js";
 
 // ============================================================
 // OTP VERIFICATION RESULT
@@ -23,7 +24,7 @@ export const verifySuperAdminOtp = async (
   const admin = await SuperAdminModel.findById(adminId);
 
   // 2. Ensure the account exists and is active.
-  if (!admin || admin.status !== "ACTIVE") {
+  if (!admin || admin.status !== ACCOUNT_STATUS.ACTIVE) {
     return "INVALID_OTP";
   }
 

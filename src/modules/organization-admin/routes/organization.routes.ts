@@ -10,6 +10,7 @@ import { authorizeRoles } from "../../../shared/auth/middlewares/authorization.m
 
 import { validateRequest } from "../../../middlewares/request-validation.middleware.js";
 import { createOrganizationSchema } from "../validators/organization.validator.js";
+import { USER_ROLES } from "../../../shared/constants/auth.constants.js";
 
 const router = Router();
 
@@ -17,7 +18,7 @@ const router = Router();
 router.post(
   "/",
   authenticate,
-  authorizeRoles("SUPER_ADMIN"),
+  authorizeRoles(USER_ROLES.SUPER_ADMIN),
   validateRequest(createOrganizationSchema),
   createOrganizationController,
 );
@@ -25,7 +26,7 @@ router.post(
 router.post(
   "/:organizationId/admins",
   authenticate,
-  authorizeRoles("SUPER_ADMIN"),
+  authorizeRoles(USER_ROLES.SUPER_ADMIN),
   addOrganizationAdminController,
 );
 

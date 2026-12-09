@@ -5,6 +5,7 @@ import { revokeSpecificSession } from "../services/revoke-session.service.js";
 import { sendSuccess } from "../../utils/api-response.js";
 import { HTTP_STATUS } from "../../constants/http-status.js";
 import { AppError } from "../../errors/app-error.js";
+import { ERROR_CODES } from "../../constants/error-codes.js";
 
 export const revokeSessionController = async (
   req: Request,
@@ -18,7 +19,7 @@ export const revokeSessionController = async (
       throw new AppError(
         "Authentication required.",
         HTTP_STATUS.UNAUTHORIZED,
-        "UNAUTHENTICATED",
+        ERROR_CODES.UNAUTHENTICATED,
       );
     }
 
@@ -28,7 +29,7 @@ export const revokeSessionController = async (
       throw new AppError(
         "A valid session ID is required.",
         HTTP_STATUS.BAD_REQUEST,
-        "SESSION_ID_REQUIRED",
+        ERROR_CODES.SESSION_ID_REQUIRED,
       );
     }
 
